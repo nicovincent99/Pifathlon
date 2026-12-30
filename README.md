@@ -4,6 +4,8 @@ Mini-jeux multijoueurs en ligne, de 2 à 10 joueurs, chacun sur son écran.
 
 - `config.js` : nom du jeu et adresse de la base Firebase
 - `app.js` : salon, points, classement ; `net.js` : synchronisation
+- `retro.js` : Rétroquiz ; `photos.json` : photos (numéro Wikimedia Commons, année, lieu, coordonnées) ; `monde.json` : fond de carte Natural Earth (domaine public) ; `vendor/leaflet` : carte (BSD)
+- `controle-photos.html` : page de contrôle des dates, licences et vignettes
 - `avatars.js` : les 10 animaux et 10 accessoires (dessins Fluent Emoji, licence MIT)
 - `jeux.js` : liste des mini-jeux ; `louche.js` : À la louche ; `gribouille.js` et `mots.js` : Gribouille
 - `questions.json` : questions d'À la louche, une par ligne
