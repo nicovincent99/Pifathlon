@@ -18,7 +18,7 @@ const BA={
  // orthographe et accords : LanguageTool (service public). En panne ou trop lent : on garde le texte tel quel.
  async corriger(t){t=BA.finir(t);const fin=AbortSignal.timeout(4000);try{
   for(let tour=0;tour<2;tour++){const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'fr',text:t}),signal:fin});if(!r.ok)break;
-   const c=BA.appliquer(t,(await r.json()).matches);t=BA.finir(c.t);if(!c.reste)break}}catch{}return t},
+   const c=BA.appliquer(t,(await r.json()).matches);if(c.t===t&&!c.reste)break;t=BA.finir(c.t)}}catch{}return t},
  appliquer(t,fautes){let s='',de=0,finPrec=-9,reste=false;for(const f of [...fautes].sort((a,b)=>a.offset-b.offset)){
    if(/STYLE|REDUNDANCY|REPETITION|TYPOGRAPHY/i.test(f.rule?.category?.id||''))continue;
    const a=t.slice(f.offset,f.offset+f.length),e=v=>ecart(a,v)-(BA.plat(a)===BA.plat(v)?1:0);
