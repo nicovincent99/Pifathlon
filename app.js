@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='6';let debut=0,clePhase='',nbVu=0;
+const VERSION='7';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -47,7 +47,7 @@ function quitter(){finVue();if(code&&J[moi]&&off)battre(true);off?.();off=null;c
 
 function recevoir(k,v,id){if(!v)return;
  if(k==='etat'){if(E&&v.seq<=E.seq)return;normer(v.reglages);const avant=E;E=v;etape(!avant);deja=!avant;if(+v.ver>+VERSION&&mem.get('maj','',sessionStorage)!==v.ver){mem.set('maj',v.ver,sessionStorage);location.reload();return}
-  if(v.ver!==VERSION){erreur='Le jeu a été mis à jour. Rechargez tous la page.';bandeau()}if(v.exclus[moi]&&J[moi]){quitter();accueil("L'hôte t'a retiré de ce salon.");return}rendre()}
+  if(v.ver!==VERSION){erreur='Le jeu a été mis à jour. Rechargez tous la page.';bandeau()}else if(erreur.startsWith('Le jeu a')){erreur='';bandeau()}if(v.exclus[moi]&&J[moi]){quitter();accueil("L'hôte t'a retiré de ce salon.");return}rendre()}
  else if(k==='joueurs'){if(id===moi&&J[moi]&&!v.parti)return;if(!J[id]||J[id].h!==v.h)vu[id]=Date.now();if(id===moi&&J[moi])return battre();const neuf=!J[id]||J[id].nom!==v.nom||J[id].parti!==v.parti||J[id].hors!==v.hors||String(J[id].av)!==String(v.av);J[id]=v;if(neuf&&J[moi])rendre()}
  else if(k==='rep'){R[id]=v;if(J[moi]&&E)majVue()}}
 
@@ -68,6 +68,7 @@ function avancer(forcer){if(!hote())return;const ecoule=Date.now()-debut;
 setInterval(()=>{if(!E||!J[moi])return;
  if(!enLigne(E.hote)){const l=actifs().filter(enLigne),s=l.find(present)||l[0];if(s===moi)poser(e=>{e.hote=moi})}
  if(hote()&&hors(moi)){const s=actifs().find(present);poser(e=>{if(s)e.hote=s;else e.phase='salon'});return}
+ if(hote()&&E.phase==='salon'&&+E.ver<+VERSION){erreur='';bandeau();poser(e=>{e.ver=VERSION})}
  avancer(false);majVue()},500);
 addEventListener('pagehide',()=>battre(true));
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!code)return;battre();try{verrou=await navigator.wakeLock?.request('screen')}catch{}});
