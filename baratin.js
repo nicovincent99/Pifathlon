@@ -16,16 +16,20 @@ const BA={
  // majuscule au début, point à la fin, espaces : toujours fait ici, sans réseau
  finir(t){t=t.replace(/\s+/g,' ').trim().replace(/^[«"“\s]+|[»"”\s]+$/g,'').replace(/’/g,"'").replace(/\s+([,.])/g,'$1').replace(/[\s.!?…,;:]+$/,'');return t?t[0].toLocaleUpperCase('fr')+t.slice(1)+'.':''},
  // orthographe et accords : LanguageTool (service public). En panne ou trop lent : on garde le texte tel quel.
- async corriger(t){t=BA.finir(t);try{
-  const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'fr',text:t}),signal:AbortSignal.timeout(3500)});if(!r.ok)return t;
-  return BA.finir(BA.appliquer(t,(await r.json()).matches))}catch{return t}},
- appliquer(t,fautes){let s=t;for(const f of [...fautes].sort((a,b)=>b.offset-a.offset)){
+ async corriger(t){t=BA.finir(t);const fin=AbortSignal.timeout(4000);try{
+  for(let tour=0;tour<2;tour++){const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'fr',text:t}),signal:fin});if(!r.ok)break;
+   const c=BA.appliquer(t,(await r.json()).matches);t=BA.finir(c.t);if(!c.reste)break}}catch{}return t},
+ appliquer(t,fautes){let s='',de=0,finPrec=-9,reste=false;for(const f of [...fautes].sort((a,b)=>a.offset-b.offset)){
    if(/STYLE|REDUNDANCY|REPETITION|TYPOGRAPHY/i.test(f.rule?.category?.id||''))continue;
-   const a=t.slice(f.offset,f.offset+f.length),l=(f.replacements||[]).slice(0,8).map((x,i)=>({v:x.value,e:ecart(a,x.value)-(BA.plat(a)===BA.plat(x.value)?1:0)+i/100})).sort((x,y)=>x.e-y.e);
-   if(!l.length||f.offset+f.length>s.length)continue;
+   const a=t.slice(f.offset,f.offset+f.length),e=v=>ecart(a,v)-(BA.plat(a)===BA.plat(v)?1:0);
+   // la plus proche ; à égalité la plus longue, car on oublie une lettre plus souvent qu'on n'en ajoute
+   const l=(f.replacements||[]).slice(0,8).map((x,i)=>({v:x.value,e:e(x.value),i})).sort((x,y)=>x.e-y.e||y.v.length-x.v.length||x.i-y.i);
+   if(!l.length||f.offset<de)continue;
    // un mot inconnu trop loin de toute correction est sans doute inventé exprès
    if(f.rule?.issueType==='misspelling'&&(l[0].e>Math.max(1.5,a.length/3)||(f.offset&&/^\p{Lu}/u.test(a))))continue;
-   s=s.slice(0,f.offset)+l[0].v+s.slice(f.offset+f.length)}return s},
+   // deux fautes collées : la première peut rendre la seconde suspecte à tort, on fait relire après
+   if(f.offset<=finPrec+1){reste=true;continue}
+   s+=t.slice(de,f.offset)+l[0].v;de=finPrec=f.offset+f.length}return{t:s+t.slice(de),reste}},
  // surligne ce qui a changé
  diff(o,n){const a=o.trim().split(/\s+/),b=n.split(' '),L=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
   for(let i=a.length;i--;)for(let j=b.length;j--;)L[i][j]=a[i]===b[j]?1+L[i+1][j+1]:Math.max(L[i+1][j],L[i][j+1]);
