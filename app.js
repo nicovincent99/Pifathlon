@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='11';let debut=0,clePhase='',nbVu=0;
+const VERSION='12';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -16,7 +16,15 @@ const brut=p=>J[p]?.nom||'Joueur';
 const avatarOk=a=>Array.isArray(a)&&ANIMAUX[a[0]]&&COIFFES[a[1]];
 const avatar=(p,c='')=>{let a=J[p]?.av;if(!avatarOk(a)){const n=[...p].reduce((s,x)=>s+x.charCodeAt(0),0);a=[n%10,(n>>3)%10]}return avatarSvg(a,couleur(p),c)};
 // Réglages absents ou invalides (salon créé avec une ancienne version) : valeur par défaut, sinon les points deviennent NaN.
-function normer(r){for(const j of Object.values(JEUX))for(const x of j.reglages||[])if(!x.choix.includes(r[x.k]))r[x.k]=x.def;if(r.mode!=='mix'&&!JEUX[r.mode]?.dispo)r.mode='mix';return r}
+function normer(r){for(const j of Object.values(JEUX))for(const x of j.reglages||[])if(!x.choix.includes(r[x.k]))r[x.k]=x.def;if(r.mode!=='mix'&&!JEUX[r.mode]?.dispo)r.mode='mix';if(!DUREES[r.duree])r.duree='moyen';return r}
+// Pifathlon : une seule durée à choisir. Elle fixe les réglages de chaque mini-jeu (valeurs prises dans leurs « choix »).
+// Gribouille compte un dessin par joueur, donc il s'allonge tout seul quand on est nombreux.
+const DUREES={rapide:{nom:'Rapide',r:()=>({questions:5,temps:30,tours:1,tdessin:60,photos:3,tphoto:45,bmots:3,becrit:45})},
+ moyen:{nom:'Moyen',r:()=>({questions:10,temps:30,tours:1,tdessin:80,photos:5,tphoto:60,bmots:5,becrit:60})},
+ long:{nom:'Long',r:n=>({questions:15,temps:60,tours:n<=5?2:1,tdessin:80,photos:8,tphoto:60,bmots:8,becrit:60})}};
+const SECONDES={louche:r=>r.questions*(r.temps*.55+12),dessin:(r,n)=>n*r.tours*(r.tdessin*.65+20),photo:r=>r.photos*(r.tphoto*.65+15),baratin:r=>r.bmots*(r.becrit*.8+41)};
+const estimer=(r,n,p)=>Math.max(5,Math.round(p.reduce((s,k)=>s+20+(SECONDES[k]?.(r,n)||0),0)/300)*5);
+const contenu=(r,p)=>p.map(k=>({louche:`${r.questions} questions`,dessin:`${r.tours} dessin${r.tours>1?'s':''} par joueur`,photo:`${r.photos} photos`,baratin:`${r.bmots} mots`})[k]).filter(Boolean).join(', ');
 const nom=p=>`<span class="pj">${avatar(p)}${esc(brut(p))}${p===moi?' <small>(toi)</small>':''}</span>`;
 const pastille=(p,c='')=>`<span class="jeton ${c}">${avatar(p)}${esc(brut(p))}</span>`;
 const ecrire=(k,v)=>net.ecrire(code,k,v).catch(e=>{erreur='La connexion a sauté. Nouvel essai en cours…';bandeau();console.warn(e)});
@@ -27,7 +35,7 @@ const alea=(n,a)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>a[x%a.
 // Début de l'étape en cours, pour les chronos : inchangé quand l'état bouge sans changer d'étape.
 const phase=e=>[e.phase,e.partie,e.i,e.phase==='jeu'&&e.jeu?JEUX[e.programme[e.i]].cle(e,moi):''].join('|');
 function etape(premier){const k=phase(E);if(k===clePhase)return;clePhase=k;const n=Date.now();debut=premier&&E.t0?n-Math.max(0,Math.min(110000,n-E.t0)):n}
-function poser(modif){const e=copie(E);if(modif(e)===false)return;e.seq++;if(phase(e)!==clePhase)e.t0=Date.now();E=e;etape();deja=false;ecrire('etat',e);rendre()}
+function poser(modif){const e=copie(E);if(modif(e)===false)return;if(e.phase==='salon'&&e.perso){e.reglages={...e.perso,mode:e.reglages.mode,duree:e.reglages.duree};delete e.perso}e.seq++;if(phase(e)!==clePhase)e.t0=Date.now();E=e;etape();deja=false;ecrire('etat',e);rendre()}
 function battre(parti){if(!code||!J[moi])return;pouls++;J[moi]={...J[moi],h:pouls+Math.random(),parti:!!parti};ecrire('joueurs/'+moi,J[moi])}
 
 async function entrer(c,pseudo,creer,id,av,horsDe){
@@ -56,13 +64,14 @@ const enJeu=()=>actifs().filter(enLigne).length;
 const jouable=(k,n)=>JEUX[k].dispo&&n>=JEUX[k].min&&!(JEUX[k].pair&&n%2);
 const nbPresents=()=>actifs().filter(present).length;
 function programme(r){const n=enJeu();return(r.mode==='mix'?Object.keys(JEUX):[r.mode]).filter(k=>jouable(k,n))}
-function lancer(){poser(e=>{e.ver=VERSION;normer(e.reglages);e.programme=programme(e.reglages);if(!e.programme.length)return false;e.partie++;e.i=-1;e.scores={};e.hist=[];annoncer(e)})}
+function lancer(){poser(e=>{e.ver=VERSION;normer(e.reglages);e.programme=programme(e.reglages);if(!e.programme.length)return false;if(e.reglages.mode==='mix'){e.perso=e.reglages;e.reglages={...e.reglages,...DUREES[e.reglages.duree].r(enJeu())}}e.partie++;e.i=-1;e.scores={};e.hist=[];annoncer(e)})}
 function annoncer(e){const n=e.i<0?enJeu():nbPresents();do e.i++;while(e.i<e.programme.length&&!jouable(e.programme[e.i],n));
  if(e.i>=e.programme.length){e.i=e.programme.length-1;e.phase='final';return}
  e.phase='intro';e.jeu=null;e.pids=actifs().filter(p=>enLigne(p)&&J[p].hors!==e.partie&&!e.exclus[p]).slice(0,MAX);e.pids.forEach(p=>e.scores[p]??=0)}
 function cloturer(e){const v=JEUX[e.programme[e.i]].valeurs(e),pts=pointsParRang(v);e.hist.push({jeu:e.programme[e.i],v,pts});for(const p in pts)e.scores[p]=(e.scores[p]||0)+pts[p];e.phase='points'}
+let pretA='';
 function avancer(forcer){if(!hote())return;const ecoule=Date.now()-debut;
- if(E.phase==='intro'){if((forcer||ecoule>9000)&&JEUX[E.programme[E.i]].pret())poser(e=>{e.phase='jeu';e.jeu=JEUX[e.programme[e.i]].demarrer(e)})}
+ if(E.phase==='intro'){if(forcer)pretA=clePhase;if(pretA===clePhase&&JEUX[E.programme[E.i]].pret())poser(e=>{e.phase='jeu';e.jeu=JEUX[e.programme[e.i]].demarrer(e)})}
  else if(E.phase==='jeu')poser(e=>{const r=JEUX[e.programme[e.i]].tic(e,{ecoule,enLigne:present,rep:R,forcer});if(r==='fin')cloturer(e);return!!r})
  else if(E.phase==='points'&&(forcer||(ecoule>30000&&E.i<E.programme.length-1)))poser(e=>{if(e.i<e.programme.length-1)annoncer(e);else e.phase='final'})}
 setInterval(()=>{if(!E||!J[moi])return;
@@ -118,17 +127,18 @@ function salon(){const r=E.reglages,encours=E.phase!=='salon',h=hote()&&!encours
  app.innerHTML=`<section class="salon"><div class="enamel invite"><p>Code du salon</p><h1 class="code">${code}</h1><div id="qr"></div>${L?'<button class="go wide" id="copier">Copier le lien d\'invitation</button>':'<p class="tag">Version d\'essai : ouvre cette même page sur un autre appareil, puis entre ce code.</p>'}
  <h2 class="h">${n} joueur${n>1?'s':''} sur ${MAX}</h2><ul class="joueurs">${ps.map(p=>`<li data-p="${p}" class="${enLigne(p)?'':'absent'}">${nom(p)}${encours?`<small>${hors(p)?'au salon':'en jeu'}</small>`:p===E.hote?'<small>hôte</small>':''}${h&&p!==moi?`<button class="x" data-x="${p}" aria-label="Retirer ${esc(brut(p))}">×</button>`:''}</li>`).join('')}</ul></div>
  <div><h2 class="titre">Au programme</h2><div class="cartes">${carte('mix','Pifathlon','Tous les mini-jeux à la suite',true,programme({mode:'mix'}).map(k=>JEUX[k].nom).join(' + '))}${Object.entries(JEUX).map(([k,j])=>carte(k,j.nom,j.court,j.dispo,manque(j))).join('')}</div>
- <div class="row regl">${(r.mode==='mix'?Object.keys(JEUX):[r.mode]).flatMap(k=>JEUX[k].dispo?JEUX[k].reglages||[]:[]).map(x=>`<label>${x.nom} <select data-r="${x.k}" ${dis}>${x.choix.map(v=>`<option value="${v}" ${v===r[x.k]?'selected':''}>${v}${x.u||''}</option>`).join('')}</select></label>`).join('')}</div>
+ ${r.mode==='mix'?`<div class="durees" role="group" aria-label="Durée de la partie">${Object.entries(DUREES).map(([k,d])=>{const x=d.r(n),p=prog.length?prog:Object.keys(JEUX);return`<button data-duree="${k}" aria-pressed="${r.duree===k}" ${dis}><b>${d.nom}</b><span>environ ${estimer(x,n,p)} min</span></button>`}).join('')}</div><p class="contenu">${contenu(DUREES[r.duree].r(n),prog)}</p>`
+ :`<div class="row regl">${(JEUX[r.mode].reglages||[]).map(x=>`<label>${x.nom} <select data-r="${x.k}" ${dis}>${x.choix.map(v=>`<option value="${v}" ${v===r[x.k]?'selected':''}>${v}${x.u||''}</option>`).join('')}</select></label>`).join('')}</div>`}
  ${encours?'<p class="attente">La partie continue sans toi.</p><button class="go wide" id="rentrer">Revenir dans la partie</button>':h?`<button class="go wide" id="lancer" ${prog.length?'':'disabled'}>${prog.length?'Lancer la partie':manque(JEUX[r.mode])}</button>`:`<p class="attente">${esc(brut(E.hote))} choisit et lance la partie.</p>`}<button class="lien" id="sortir">Quitter le salon</button></div></section>`;
  if(L){$('copier').onclick=async e=>{const b=e.target;try{if(navigator.share&&matchMedia('(hover:none)').matches)await navigator.share({title:NOM,text:'Rejoins ma partie !',url:L});else{await navigator.clipboard.writeText(L);b.textContent='Lien copié'}}catch(x){if(x.name!=='AbortError')b.textContent=L}};
   if(window.qrcode)try{const q=qrcode(0,'M');q.addData(L);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch{}}
  const reg=(k,v)=>poser(e=>{e.reglages[k]=v;mem.set('reglages2',e.reglages)});
- app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>reg('mode',b.dataset.mode));app.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>reg(b.dataset.r,+b.value));
+ app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>reg('mode',b.dataset.mode));app.querySelectorAll('[data-duree]').forEach(b=>b.onclick=()=>reg('duree',b.dataset.duree));app.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>reg(b.dataset.r,+b.value));
  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>poser(e=>{e.exclus[b.dataset.x]=1}));
  if($('rentrer'))$('rentrer').onclick=()=>{delete J[moi].hors;retenir();battre();cleVue='';rendre()};
  if(h)$('lancer').onclick=lancer;$('sortir').onclick=()=>{quitter();mem.set('session',null,sessionStorage);adresse('#');accueil()}}
 function intro(){const j=JEUX[E.programme[E.i]];j.avant?.(E,cx);
- app.innerHTML=`<section class="play intro"><p>${E.programme.length>1?`Épreuve ${E.i+1} sur ${E.programme.length}`:'Prépare-toi'}</p><h1>${j.nom}</h1><p class="lead">${j.regles}</p><div class="jetons">${E.pids.map(p=>pastille(p)).join('')}</div>${hote()?'<button class="go" id="suite">C\'est parti</button>':'<p class="attente">Ça commence dans un instant.</p>'}</section>`;if($('suite'))$('suite').onclick=cx.suite}
+ app.innerHTML=`<section class="play intro"><p>${E.programme.length>1?`Épreuve ${E.i+1} sur ${E.programme.length}`:'Prépare-toi'}</p><h1>${j.nom}</h1><p class="lead">${j.regles}</p><div class="jetons">${E.pids.map(p=>pastille(p)).join('')}</div>${hote()?'<button class="go" id="suite">C\'est parti</button>':`<p class="attente">${esc(brut(E.hote))} lance quand tout le monde est prêt.</p>`}</section>`;if($('suite'))$('suite').onclick=cx.suite}
 const classement=()=>{const l=Object.entries(E.scores).sort((a,b)=>b[1]-a[1]);let r=0;return l.map(([p,s],i)=>{if(i&&s<l[i-1][1])r=i;return{p,s,r:r+1}})};
 function points(){const d=E.hist.at(-1),j=JEUX[d.jeu],l=Object.keys(d.pts).sort((a,b)=>d.v[a]-d.v[b]),mx=Math.max(1,...Object.values(E.scores)),der=E.i>=E.programme.length-1;
  app.innerHTML=`<section class="play"><h1 class="moyen">${avatar(l[0],'grand')} ${esc(brut(l[0]))} gagne ${j.nom}</h1>${j.bilan?j.bilan(E,d,cx):`<ul class="ans">${l.map((p,i)=>`<li class="${d.pts[p]===100?'win':''}"><span>${nom(p)}<br><span class="tag">${j.detail(d.v[p])}</span></span><b class="num">+${d.pts[p]}</b></li>`).join('')}</ul>`}
