@@ -8,7 +8,8 @@ const fois=m=>'×'+(m<10?m.toLocaleString('fr-FR',{minimumFractionDigits:2,maxim
 const mem={get(k,d,s=localStorage){try{return JSON.parse(s.getItem('pifathlon.'+k))??d}catch{return d}},set(k,v,s=localStorage){try{s.setItem('pifathlon.'+k,JSON.stringify(v))}catch{}}};
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const melange=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-// Points d'un mini-jeu : 100 pour le premier, 20 pour le dernier, écart régulier. Ex aequo : mêmes points.
+// Points d'un mini-jeu : un barème fixe par place, quel que soit le nombre de joueurs ou l'écart de niveau. Ex aequo : mêmes points.
 // valeurs : {id: score}, le plus petit gagne.
-function pointsParRang(valeurs){const l=Object.entries(valeurs).sort((a,b)=>a[1]-b[1]),n=l.length,p={};let r=0;
- l.forEach(([id,v],i)=>{if(i&&Math.abs(v-l[i-1][1])>1e-9)r=i;p[id]=n<2?100:Math.round(100-80*r/(n-1))});return p}
+const BAREME=[100,80,70,60,55,50,45,40,35,30];
+function pointsParRang(valeurs){const l=Object.entries(valeurs).sort((a,b)=>a[1]-b[1]),p={};let r=0;
+ l.forEach(([id,v],i)=>{if(i&&Math.abs(v-l[i-1][1])>1e-9)r=i;p[id]=BAREME[Math.min(r,BAREME.length-1)]});return p}
