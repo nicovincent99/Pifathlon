@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='4';let debut=0,clePhase='',nbVu=0;
+const VERSION='5';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -116,7 +116,7 @@ function salon(){const r=E.reglages,encours=E.phase!=='salon',h=hote()&&!encours
  const carte=(k,t,d,ok,note='')=>`<button class="carte" data-mode="${k}" aria-pressed="${r.mode===k}" ${ok&&h?'':'disabled'}><b>${t}</b><span>${d}</span>${note?`<small>${note}</small>`:''}</button>`;
  app.innerHTML=`<section class="salon"><div class="enamel invite"><p>Code du salon</p><h1 class="code">${code}</h1><div id="qr"></div>${L?'<button class="go wide" id="copier">Copier le lien d\'invitation</button>':'<p class="tag">Version d\'essai : ouvre cette même page sur un autre appareil, puis entre ce code.</p>'}
  <h2 class="h">${n} joueur${n>1?'s':''} sur ${MAX}</h2><ul class="joueurs">${ps.map(p=>`<li data-p="${p}" class="${enLigne(p)?'':'absent'}">${nom(p)}${encours?`<small>${hors(p)?'au salon':'en jeu'}</small>`:p===E.hote?'<small>hôte</small>':''}${h&&p!==moi?`<button class="x" data-x="${p}" aria-label="Retirer ${esc(brut(p))}">×</button>`:''}</li>`).join('')}</ul></div>
- <div><h2 class="titre">Au programme</h2><div class="cartes">${carte('mix','Le grand mix','Tous les mini-jeux à la suite',true,programme({mode:'mix'}).map(k=>JEUX[k].nom).join(' + '))}${Object.entries(JEUX).map(([k,j])=>carte(k,j.nom,j.court,j.dispo,manque(j))).join('')}</div>
+ <div><h2 class="titre">Au programme</h2><div class="cartes">${carte('mix','Pifathlon','Tous les mini-jeux à la suite',true,programme({mode:'mix'}).map(k=>JEUX[k].nom).join(' + '))}${Object.entries(JEUX).map(([k,j])=>carte(k,j.nom,j.court,j.dispo,manque(j))).join('')}</div>
  <div class="row regl">${(r.mode==='mix'?Object.keys(JEUX):[r.mode]).flatMap(k=>JEUX[k].dispo?JEUX[k].reglages||[]:[]).map(x=>`<label>${x.nom} <select data-r="${x.k}" ${dis}>${x.choix.map(v=>`<option value="${v}" ${v===r[x.k]?'selected':''}>${v}${x.u||''}</option>`).join('')}</select></label>`).join('')}</div>
  ${encours?'<p class="attente">La partie continue sans toi.</p><button class="go wide" id="rentrer">Revenir dans la partie</button>':h?`<button class="go wide" id="lancer" ${prog.length?'':'disabled'}>${prog.length?'Lancer la partie':manque(JEUX[r.mode])}</button>`:`<p class="attente">${esc(brut(E.hote))} choisit et lance la partie.</p>`}<button class="lien" id="sortir">Quitter le salon</button></div></section>`;
  if(L){$('copier').onclick=async e=>{const b=e.target;try{if(navigator.share&&matchMedia('(hover:none)').matches)await navigator.share({title:NOM,text:'Rejoins ma partie !',url:L});else{await navigator.clipboard.writeText(L);b.textContent='Lien copié'}}catch(x){if(x.name!=='AbortError')b.textContent=L}};

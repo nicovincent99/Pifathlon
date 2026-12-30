@@ -30,7 +30,7 @@ const Toile={L:960,H:720,couleurs:['#101c4d','#ffffff','#8a93b5','#d92f27','#f07
  recevoir(rep){for(let m;(m=rep[this.id(this.lu)])?.cle===this.cle;this.lu++)for(const o of m.o)try{this.op(o)}catch(e){console.warn(e)}}
 };
 
-JEUX.dessin={nom:'Gribouille',court:"L'un dessine, les autres devinent.",dispo:true,min:3,note:'3 joueurs et plus',
+JEUX.dessin={nom:'Gribouille',court:"L'un dessine, les autres devinent",dispo:true,min:3,note:'3 joueurs et plus',
  regles:"Chacun dessine à son tour. Les autres écrivent ce qu'ils voient : plus tu trouves vite, plus tu marques. Le dessinateur marque quand on trouve son mot. Lettres et chiffres interdits sur le dessin.",
  reglages:[{k:'tours',nom:'Dessins par joueur',choix:[1,2,3],def:1},{k:'tdessin',nom:'Temps de dessin',choix:[60,80,100],def:80,u:' s'}],
  pret:()=>true,
