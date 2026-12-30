@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "salons": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z]{5}$/)",
+        "etat": { ".write": "$code.matches(/^[A-Z]{5}$/) && newData.isString() && newData.val().length < 60000" },
+        "joueurs": { "$id": { ".write": "$code.matches(/^[A-Z]{5}$/) && $id.matches(/^[a-z0-9]{10}$/) && newData.isString() && newData.val().length < 400" } },
+        "rep": { "$id": { ".write": "$code.matches(/^[A-Z]{5}$/) && $id.matches(/^[a-z0-9]{10}$/) && newData.isString() && newData.val().length < 4000" } }
+      }
+    },
+    "signalements": { "$id": { ".write": "$id.matches(/^[a-z0-9]{1,20}$/) && newData.isString() && newData.val().length < 1500" } }
+  }
+}
