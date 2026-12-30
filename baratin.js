@@ -81,7 +81,7 @@ JEUX.baratin={nom:'Baratin',court:'Invente une définition que tout le monde va 
    for(const p of et.pids)if(a(p)){const i=rep[p].v;j.votes[p]=i;if(A[i]===null){j.pts[p]+=200;j.bo[p]++}else for(const o of A[i]){j.pts[o]+=100;j.pi[o]++}}
    A.forEach((o,i)=>{if(!o?.length)return;const v=et.pids.filter(p=>j.votes[p]===i);if(v.length>(j.best?.v.length||0))j.best={m:q.m,t:j.defs[i],p:o[0],v}});
    j.etape='revele';return true}
-  if(!forcer&&ecoule<45000)return false;return this.suivant(j)?true:'fin'},
+  if(!forcer)return false;return this.suivant(j)?true:'fin'},
  valeurs(et){const v={};for(const p of et.pids)v[p]=-et.jeu.pts[p];return v},
  detail:v=>`${-v} point${-v>1?'s':''} au baratin`,
 

@@ -42,7 +42,7 @@ JEUX.louche={nom:'À la louche',court:'Estime des chiffres impossibles',dispo:tr
    if(!(et.pids.every(p=>a(p)||!enLigne(p))&&et.pids.some(a))&&ecoule<et.reglages.temps*1000+2500)return false;
    const q=QUESTIONS.find(x=>x.id===j.q.id);j.q=q;const g=et.pids.map(p=>{const v=a(p)?rep[p].v:null;return Number.isFinite(v)&&v>0?v:null});
    j.g={};et.pids.forEach((p,i)=>j.g[p]=g[i]);ML.score(g,q.a).forEach((m,i)=>j.m[et.pids[i]].push(m));j.etape='revele';return true}
-  if(!forcer&&ecoule<30000)return false;
+  if(!forcer)return false;
   if(j.k<j.ids.length-1){this.suivante(et,j);return true}
   return'fin'},
  valeurs(et){const v={};for(const p of et.pids)v[p]=ML.mean(et.jeu.m[p]);return v},

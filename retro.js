@@ -85,7 +85,7 @@ JEUX.photo={nom:'Rétroquiz',court:"Devine le lieu et l'année de la photo",disp
    const q=this.q(j);j.g={};for(const p of et.pids){const r=a(p)?rep[p]:{},lieu=Array.isArray(r.p)&&r.p.length===2&&r.p.every(Number.isFinite)?r.p:null,an=Number.isInteger(r.an)?r.an:null;
     const d=lieu?km(lieu,q.p):null,o={p:lieu,an,d,pl:d==null?0:Pts.lieu(d),pa:an==null?0:Pts.an(an-q.a)};j.g[p]=o;j.pts[p]+=o.pl+o.pa}
    j.etape='revele';return true}
-  if(!forcer&&ecoule<30000)return false;if(j.k<j.ids.length-1){this.suivante(j);return true}return'fin'},
+  if(!forcer)return false;if(j.k<j.ids.length-1){this.suivante(j);return true}return'fin'},
  valeurs(et){const v={};for(const p of et.pids)v[p]=-et.jeu.pts[p];return v},
  detail:v=>`${f(-v)} points sur les photos`,
 

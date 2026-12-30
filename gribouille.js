@@ -49,7 +49,7 @@ JEUX.dessin={nom:'Gribouille',court:"L'un dessine, les autres devinent",dispo:tr
    if(ecoule>(j.fin??T)+1500||dev.every(p=>p in j.gagne||!enLigne(p))||(!enLigne(j.dess)&&ecoule>4000)){
     const s=Object.values(j.gagne).reduce((a,b)=>a+b,0);if(s)j.gagne[j.dess]=Math.round(s/dev.length);for(const p in j.gagne)j.pts[p]+=j.gagne[p];j.etape='mot';return true}
    return neuf}
-  if(!forcer&&ecoule<12000)return false;return this.suivant(j,enLigne)?true:'fin'},
+  if(!forcer)return false;return this.suivant(j,enLigne)?true:'fin'},
  valeurs(et){const v={};for(const p of et.pids)v[p]=-et.jeu.pts[p];return v},
  detail:v=>`${-v} point${-v>1?'s':''} au dessin`,
 
