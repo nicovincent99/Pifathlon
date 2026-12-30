@@ -67,7 +67,7 @@ JEUX.louche={nom:'À la louche',court:'Estime des chiffres impossibles',dispo:tr
  maj(et,cx){if(et.jeu.etape!=='question'||!$('qui'))return;const c=this.cleRep(et),ok=et.pids.filter(p=>cx.rep[p]?.cle===c);
   $('compte').textContent=`${ok.length} sur ${et.pids.length} ont répondu`;$('qui').innerHTML=`<div class="jetons">${et.pids.map(p=>cx.pastille(p,ok.includes(p)?'fait':cx.enLigne(p)?'':'absent')).join('')}</div>`},
  vueRevele(et,cx,q,tete){const j=et.jeu,vals=[...Object.values(j.g).filter(v=>v!=null),q.a],lo=Math.log(Math.min(...vals)),hi=Math.log(Math.max(...vals)),pos=v=>hi>lo?(Math.log(v)-lo)/(hi-lo)*100:50;
-  app.innerHTML=`<section class="play">${tete}<div class="dial"><div class="rail">${et.pids.map(p=>j.g[p]==null?'':`<i style="left:${pos(j.g[p])}%;background:${cx.couleur(p)}"></i>`).join('')}<span id="ld" class="ld">${LADLE}</span></div><p class="num" id="cnt"></p><p id="src"></p></div><div id="res"></div></section>`;
+  app.innerHTML=`<section class="play">${tete}<div class="dial"><div class="rail">${et.pids.map(p=>j.g[p]==null?'':`<i style="left:${pos(j.g[p])}%">${cx.avatar(p)}</i>`).join('')}<span id="ld" class="ld">${LADLE}</span></div><p class="num" id="cnt"></p><p id="src"></p></div><div id="res"></div></section>`;
   const cnt=$('cnt'),ld=$('ld');let raf;
   const fin=()=>{cancelAnimationFrame(raf);if(!$('cnt'))return;cnt.textContent=w(q.a)+(q.u&&q.u.length<4?' '+q.u:'');ld.style.left=pos(q.a)+'%';$('src').textContent=(q.n?q.n+' ':'')+'Source : '+q.s+'.';
    const l=et.pids.map(p=>({p,g:j.g[p],m:j.m[p][j.k]})).sort((a,b)=>a.m-b.m),moy=Object.entries(this.valeurs(et)).sort((a,b)=>a[1]-b[1]);
