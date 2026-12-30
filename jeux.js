@@ -2,4 +2,4 @@
 const JEUX={louche:{},
  dessin:{},
  photo:{},
- chateaux:{nom:'Patatras',court:'Rase le château d\'en face',dispo:false,min:2,pair:true,note:'nombre pair de joueurs'}};
+ baratin:{}};

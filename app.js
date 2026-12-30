@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='8';let debut=0,clePhase='',nbVu=0;
+const VERSION='9';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -127,11 +127,11 @@ function salon(){const r=E.reglages,encours=E.phase!=='salon',h=hote()&&!encours
  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>poser(e=>{e.exclus[b.dataset.x]=1}));
  if($('rentrer'))$('rentrer').onclick=()=>{delete J[moi].hors;retenir();battre();cleVue='';rendre()};
  if(h)$('lancer').onclick=lancer;$('sortir').onclick=()=>{quitter();mem.set('session',null,sessionStorage);adresse('#');accueil()}}
-function intro(){const j=JEUX[E.programme[E.i]];
+function intro(){const j=JEUX[E.programme[E.i]];j.avant?.(E,cx);
  app.innerHTML=`<section class="play intro"><p>${E.programme.length>1?`Épreuve ${E.i+1} sur ${E.programme.length}`:'Prépare-toi'}</p><h1>${j.nom}</h1><p class="lead">${j.regles}</p><div class="jetons">${E.pids.map(p=>pastille(p)).join('')}</div>${hote()?'<button class="go" id="suite">C\'est parti</button>':'<p class="attente">Ça commence dans un instant.</p>'}</section>`;if($('suite'))$('suite').onclick=cx.suite}
 const classement=()=>{const l=Object.entries(E.scores).sort((a,b)=>b[1]-a[1]);let r=0;return l.map(([p,s],i)=>{if(i&&s<l[i-1][1])r=i;return{p,s,r:r+1}})};
 function points(){const d=E.hist.at(-1),j=JEUX[d.jeu],l=Object.keys(d.pts).sort((a,b)=>d.v[a]-d.v[b]),mx=Math.max(1,...Object.values(E.scores)),der=E.i>=E.programme.length-1;
- app.innerHTML=`<section class="play"><h1 class="moyen">${avatar(l[0],'grand')} ${esc(brut(l[0]))} gagne ${j.nom}</h1><ul class="ans">${l.map((p,i)=>`<li class="${d.pts[p]===100?'win':''}"><span>${nom(p)}<br><span class="tag">${j.detail(d.v[p])}</span></span><b class="num">+${d.pts[p]}</b></li>`).join('')}</ul>
+ app.innerHTML=`<section class="play"><h1 class="moyen">${avatar(l[0],'grand')} ${esc(brut(l[0]))} gagne ${j.nom}</h1>${j.bilan?j.bilan(E,d,cx):`<ul class="ans">${l.map((p,i)=>`<li class="${d.pts[p]===100?'win':''}"><span>${nom(p)}<br><span class="tag">${j.detail(d.v[p])}</span></span><b class="num">+${d.pts[p]}</b></li>`).join('')}</ul>`}
  ${E.programme.length>1?`<div class="enamel"><h2 class="h">Classement général</h2><ol class="score">${classement().map(o=>`<li><span>${nom(o.p)}</span><div><i style="width:${o.s/mx*100}%"></i></div><b>${o.s}</b></li>`).join('')}</ol></div>`:''}
  ${hote()?`<button class="go wide" id="suite">${der?'Voir le podium':'Épreuve suivante'}</button>`:`<p class="attente">${esc(brut(E.hote))} passe à la suite.</p>`}</section>`;if($('suite'))$('suite').onclick=cx.suite}
 function final(){const c=classement(),v=c.filter(o=>o.r===1),pod=[c[1],c[0],c[2]];

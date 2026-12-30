@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pifathlon</title>
-<meta name="claude:search" content="Pifathlon est un jeu multijoueur en ligne de 2 à 10 joueurs qui enchaîne des mini-jeux entre amis, en français. On crée un salon, on partage un code, et chacun joue sur son écran. Mini-jeux : estimer des chiffres impossibles, dessiner et deviner, situer une photo dans le monde et dans le temps. Points par épreuve et classement général. Affiche bleue, jaune et rouge avec un podium et une mascotte au grand nez. Party game, quiz.">
+<meta name="claude:search" content="Pifathlon est un jeu multijoueur en ligne de 2 à 10 joueurs qui enchaîne des mini-jeux entre amis, en français. On crée un salon, on partage un code, et chacun joue sur son écran. Mini-jeux : estimer des chiffres impossibles, dessiner et deviner, situer une photo dans le monde et dans le temps, inventer de fausses définitions. Points par épreuve et classement général. Affiche bleue, jaune et rouge avec un podium et une mascotte au grand nez. Party game, quiz.">
 <meta name="description" content="Des mini-jeux entre amis, de 2 à 10 joueurs, chacun sur son écran.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=8"><link rel="stylesheet" href="style.css?v=8"></head><body>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=9"><link rel="stylesheet" href="style.css?v=9"></head><body>
 <p id="info" role="status" hidden></p><header id="barre" hidden><button id="retour"><span aria-hidden="true">←</span> Salon</button></header><main id="app"></main>
-<dialog id="dlg" class="enamel"></dialog><template id="heros"><svg viewBox="0 0 560 500" role="img" aria-label="Une mascotte au très grand nez brandit une louche sur un podium, entourée d'un crayon, d'un appareil photo et d'une tour de château">
+<dialog id="dlg" class="enamel"></dialog><template id="heros"><svg viewBox="0 0 560 500" role="img" aria-label="Une mascotte au très grand nez brandit une louche sur un podium, entourée d'un crayon, d'un appareil photo et d'un dictionnaire">
 <circle cx="280" cy="230" r="222" fill="#2f59e4"/><path d="M58 230a222 222 0 0 1 60-152l162 152zM280 8a222 222 0 0 1 162 70L280 230z" fill="#3a66f2"/>
 <path d="M30 470h500l-14 24H44z" fill="#122a83"/>
 <path d="M60 372h146v98H60z" fill="#e9efff"/><path d="M354 398h146v72H354z" fill="#e9efff"/><path d="M176 372h30v98h-30zM470 398h30v72h-30z" fill="#cfdaff"/>
 <path d="M200 318h160v152H200z" fill="#fff"/><path d="M328 318h32v152h-32z" fill="#cfdaff"/>
 <g font-family="Lilita One,sans-serif" fill="#1d43c6" text-anchor="middle"><text x="272" y="434" font-size="86">1</text><text x="124" y="446" font-size="58">2</text><text x="420" y="455" font-size="48">3</text></g>
 <g transform="rotate(-9 120 300)"><path d="M98 228h44v110l-22 34-22-34z" fill="#ffca2b"/><path d="M128 228h14v110l-14 21z" fill="#d99c00"/><path d="M98 338h44l-22 34z" fill="#ffe2b8"/><path d="M112 360h16l-8 12z" fill="#101c4d"/><path d="M98 206h44v24H98z" fill="#d92f27"/></g>
-<path d="M382 300h22v18h16v-18h22v18h16v-18h22v98h-98z" fill="#8ba6ff"/><path d="M456 300h24v98h-24z" fill="#6d8bf0"/><path d="M416 398v-32a15 15 0 0 1 30 0v32z" fill="#122a83"/><path d="M431 300v-44" stroke="#101c4d" stroke-width="5"/><path d="M433 256l40 13-40 14z" fill="#d92f27"/>
+<g transform="rotate(5 430 340)"><path d="M382 290h84a12 12 0 0 1 12 12v96h-96a10 10 0 0 1-10-10v-88a10 10 0 0 1 10-10z" fill="#8c1c4a"/><path d="M380 382h96v12h-96a6 6 0 0 1 0-12z" fill="#f3f6ff"/><path d="M382 290h8v92h-8a10 10 0 0 0-10 6v-88a10 10 0 0 1 10-10z" fill="#6b1138"/><text x="434" y="352" font-family="Lilita One,sans-serif" font-size="46" fill="#ffca2b" text-anchor="middle">A-Z</text></g>
 <g transform="rotate(8 90 150)"><rect x="40" y="120" width="96" height="64" rx="10" fill="#122a83"/><path d="M68 108h34v14H68z" fill="#122a83"/><circle cx="88" cy="152" r="23" fill="#e9efff"/><circle cx="88" cy="152" r="14" fill="#1d43c6"/><circle cx="83" cy="147" r="5" fill="#fff"/><circle cx="124" cy="132" r="4" fill="#ffca2b"/></g>
 <path d="M238 300l-6 18h34l2-20zM300 298l2 20h34l-8-20z" fill="#101c4d"/>
 <path d="M350 214c30-16 42-44 46-76" fill="none" stroke="#d92f27" stroke-width="26" stroke-linecap="round"/>
@@ -25,5 +25,5 @@
 <path d="M196 116h168" stroke="#ffca2b" stroke-width="17" stroke-linecap="round"/><path d="M362 116l34-16M362 118l32 12" stroke="#ffca2b" stroke-width="10" stroke-linecap="round"/>
 <path d="M398 132 444 34c6-14 24-6 20 6" fill="none" stroke="#f3f6ff" stroke-width="11" stroke-linecap="round"/><path d="M366 126h64c0 24-14 34-32 34s-32-10-32-34z" fill="#f3f6ff"/><ellipse cx="398" cy="126" rx="32" ry="8" fill="#ffca2b"/>
 </svg></template>
-<script src="config.js?v=8"></script><script src="vendor/qrcode.js?v=8"></script><script src="outils.js?v=8"></script><script src="jeux.js?v=8"></script><script src="louche.js?v=8"></script><script src="mots.js?v=8"></script><script src="gribouille.js?v=8"></script><script src="vendor/leaflet/leaflet.js?v=8"></script><script src="retro.js?v=8"></script><script src="avatars.js?v=8"></script><script src="net.js?v=8"></script><script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script><script src="vendor/qrcode.js?v=9"></script><script src="outils.js?v=9"></script><script src="jeux.js?v=9"></script><script src="louche.js?v=9"></script><script src="mots.js?v=9"></script><script src="gribouille.js?v=9"></script><script src="baratin.js?v=9"></script><script src="vendor/leaflet/leaflet.js?v=9"></script><script src="retro.js?v=9"></script><script src="avatars.js?v=9"></script><script src="net.js?v=9"></script><script src="app.js?v=9"></script>
 </body></html>
