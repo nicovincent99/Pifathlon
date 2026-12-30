@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='3';let debut=0,clePhase='',nbVu=0;
+const VERSION='4';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -75,7 +75,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden||!code
 // ---- Écrans ----
 const cx={get moi(){return moi},get rep(){return R},get hote(){return hote()},get deja(){return deja},enLigne:present,couleur,nom,avatar,pastille,nomHote:()=>esc(brut(E.hote)),nomDe:p=>esc(brut(p)),ecoule:()=>Date.now()-debut,get lent(){return net.nom==='claude'},poster(id,v){R[id]=v;ecrire('rep/'+id,v)},
  repondre(v){R[moi]=v;ecrire('rep/'+moi,v);majVue()},suite:()=>avancer(true),
- chrono(s,fini){clearInterval(chronoT);const t0=debut,b=$('bar');const t=()=>{const r=s*1000-(Date.now()-t0);if(!b.isConnected)return clearInterval(chronoT);b.firstChild.style.width=Math.max(0,r/s/10)+'%';b.classList.toggle('hot',r<10000);if(r<=0){clearInterval(chronoT);fini()}};chronoT=setInterval(t,200);t()},
+ chrono(s,fini,limite){clearInterval(chronoT);const t0=debut,b=$('bar');const t=()=>{const r=(limite?.()??s*1000)-(Date.now()-t0);if(!b.isConnected)return clearInterval(chronoT);b.firstChild.style.width=Math.max(0,r/s/10)+'%';b.classList.toggle('hot',r<10000);if(r<=0){clearInterval(chronoT);fini()}};chronoT=setInterval(t,200);t()},
  async signaler(q,b){b.disabled=true;b.textContent='Envoi…';try{await net.signaler(q.id,{id:q.id,q:q.q,a:q.a,s:q.s,le:new Date().toISOString().slice(0,10)});b.textContent='Signalée, merci'}catch{b.textContent="Le signalement n'est pas passé"}}};
 
 function rendre(){if(!E||!J[moi])return;const k=[E.phase,E.partie,E.i,hote(),E.phase==='jeu'?JEUX[E.programme[E.i]].cle(E,moi):''].join('|');
