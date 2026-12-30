@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Contrôle des mots</title><style>body{font:16px/1.5 sans-serif;margin:20px;max-width:1000px}pre{white-space:pre-wrap}</style></head><body><h1>Contrôle des mots de Baratin</h1><p>Compare baratin.json au Wiktionnaire. Paramètres : de, n, seuil, mots (liste séparée par des virgules, montre alors tout).</p><pre id="r">En cours…</pre><script>
+(async()=>{const P=new URLSearchParams(location.search),de=+(P.get('de')||0),n=+(P.get('n')||5000),seuil=+(P.get('seuil')||.34),liste=P.get('mots')?.split(',');
+const L=await(await fetch('baratin.json?t='+Date.now())).json(),S=liste?liste.map(m=>L.find(x=>x.m===m)||{m,n:'',d:''}):L.slice(de,de+n);
+const nu=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),VIDE=new Set('dans avec sans pour dont celui celle chez entre plus tres quelqu quelque quand fait faire parlant langage ancien ancienne autre petit petite grand grande comme aussi elle sont sert'.split(' '));
+const rac=s=>new Set((nu(s).match(/[a-z]{4,}/g)||[]).filter(w=>!VIDE.has(w)).map(w=>w.slice(0,5)));
+const propre=s=>s.replace(/\{\{([^{}|]*)\|?([^{}]*)\}\}/g,(_,a,b)=>/^(lien|l|w|ws|term|terme|e|er)$/.test(a)?b.split('|')[0]:'('+a+')').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'''?|<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+const abs=[],doute=[],genre=[],tout=[];let vus=0;
+for(let i=0;i<S.length;i+=40){const lot=S.slice(i,i+40),u='https://fr.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&formatversion=2&origin=*&titles='+encodeURIComponent(lot.map(x=>x.m).join('|'));
+ let d;for(let e=0;e<4&&!d;e++)try{d=(await(await fetch(u)).json()).query}catch{await new Promise(r=>setTimeout(r,1500))}
+ if(!d){abs.push('ECHEC '+lot[0].m);continue}
+ const red=Object.fromEntries([...(d.normalized||[]),...(d.redirects||[])].map(r=>[r.from,r.to]));
+ for(const x of lot){vus++;const p=d.pages.find(p=>p.title===(red[x.m]||x.m)),t=p?.revisions?.[0].slots.main.content,fr=t?.match(/==\s*\{\{langue\|fr\}\}\s*==([\s\S]*?)(?=\n==\s*\{\{langue\||$)/)?.[1];
+  if(!fr){abs.push(x.m);continue}
+  const defs=[...fr.matchAll(/^#+(?![*:#])\s*(.+)$/gm)].map(m=>propre(m[1])).filter(s=>s.length>3),a=rac(x.d),b=rac(defs.join(' ')+' '+propre((fr.match(/synonymes\}\}[\s\S]*?(?=\n=)/)||[''])[0])),k=[...a].filter(r=>b.has(r)).length/Math.max(1,a.size);
+  const types=[...fr.matchAll(/\{\{S\|([^|}]+)\|fr/g)].map(m=>m[1]).join(' ');
+  const ok=/^nom/.test(x.n)?/nom/.test(types):x.n==='adjectif'?/adj/.test(types):x.n==='verbe'?/verb/.test(types):true;
+  const g=[...fr.matchAll(/'''[^\n]*?\{\{(m|f|mf|fplur|msing|fsing|mplur|genre|m\|[^}]*|f\|[^}]*)\}\}/g)].map(m=>m[1][0]+(m[1][1]==='f'?'f':''));
+  const mg=/nom masc/.test(x.n)?'m':/nom fém/.test(x.n)?'f':'';if(!ok)genre.push(x.m+' : '+x.n+' / '+types);else if(mg&&g.length&&!g.some(y=>y.includes(mg)))genre.push(x.m+' : '+mg+' / '+g.join(''));
+  const lig=x.m+' = '+x.d+' // '+defs.slice(0,liste?6:3).map(s=>s.slice(0,liste?200:95)).join(' ; ');if(liste)tout.push(lig);else if(k<seuil)doute.push(lig)}
+ document.getElementById('r').textContent='En cours… '+vus}
+document.getElementById('r').textContent=`FINI ${vus}\nABSENTS ${abs.length}\n${abs.join(', ')}\n\nGENRE ${genre.length}\n${genre.join('\n')}\n\nDOUTE ${doute.length}\n${doute.join('\n')}${tout.join('\n')}`})()
+</script></body></html>
