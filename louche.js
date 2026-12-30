@@ -28,6 +28,7 @@ const ML={
 const LADLE='<svg viewBox="0 0 46 82" aria-hidden="true"><path d="M23 56V9c0-8 13-8 13 2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M3 50h40c0 18-9 26-20 26S3 68 3 50z" fill="#fff"/><ellipse cx="23" cy="50" rx="20" ry="6" fill="#ffca2b"/></svg>';
 JEUX.louche={nom:'À la louche',court:'Estime des chiffres impossibles',dispo:true,min:1,
  regles:"Estime au plus juste. Deux fois trop haut ou deux fois trop bas donnent tous les deux ×2. Le multiple moyen le plus proche de ×1 gagne.",
+ reglages:[{k:'questions',nom:'Questions',choix:[5,10,15],def:10},{k:'temps',nom:'Temps par question',choix:[30,60,90],def:60,u:' s'}],
  pret:()=>QUESTIONS.length>0,
  demarrer(et){ // hôte : état initial du mini-jeu
   const vues=mem.get('vues',[]),l=ML.pick(QUESTIONS,et.reglages.questions,vues);

@@ -20,7 +20,7 @@ const Net={
     const e=base.child('etat'),h=e.on('value',s=>f('etat',Net.lire(s.val())),err);off.push(()=>e.off('value',h));
     for(const k of['joueurs','rep']){const r=base.child(k);for(const ev of['child_added','child_changed']){const g=r.on(ev,s=>f(k,Net.lire(s.val()),s.key),err);off.push(()=>r.off(ev,g))}}
     return()=>off.forEach(x=>x())},
-   signaler:(id,v)=>db.ref('signalements/'+id).set(JSON.stringify(v))}},
+   signaler:(id,v)=>db.ref('salons/SIGNA/rep/'+(id+'0000000000').slice(0,10)).set(JSON.stringify(v))}},
 
  claude(db){const d=(c,k)=>db.doc('salons/'+c+(k==='etat'?'':'/'+k));
   return{nom:'claude',pouls:9000,
