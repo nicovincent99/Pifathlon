@@ -1,7 +1,7 @@
 // Socle : accueil, salon, enchaînement des mini-jeux, points et classement.
 // Un joueur est « hôte » : son appareil fait avancer la partie. S'il disparaît, le suivant prend le relais.
 const app=$('app'),COULEURS=['#d92f27','#ffca2b','#1f9d63','#8a4fd0','#f07d1a','#0f9bb5','#e0569b','#6b7a2a','#7c4a2d','#4a5578'],MAX=10;
-const VERSION='14';let debut=0,clePhase='',nbVu=0;
+const VERSION='15';let debut=0,clePhase='',nbVu=0;
 let net,code=null,moi=null,E=null,J={},R={},vu={},cleVue='',off=null,pouls=0,bat,erreur='',chronoT,deja=false,verrou;
 const NOM=window.PIF.nom,copie=o=>JSON.parse(JSON.stringify(o));
 const actifs=()=>Object.keys(J).filter(p=>J[p]&&!E?.exclus?.[p]).sort((a,b)=>J[a].a-J[b].a||(a<b?-1:1));
@@ -19,13 +19,14 @@ const avatar=(p,c='')=>{let a=J[p]?.av;if(!avatarOk(a)){const n=[...p].reduce((s
 function normer(r,libre){if(!libre)for(const j of Object.values(JEUX))for(const x of j.reglages||[])if(!x.choix.includes(r[x.k]))r[x.k]=x.def;if(r.mode!=='mix'&&!JEUX[r.mode]?.dispo)r.mode='mix';if(!DUREES[r.duree])r.duree='moyen';return r}
 // Pifathlon : une seule durée à choisir. On répartit ce temps entre les mini-jeux jouables, selon le nombre de joueurs.
 // Gribouille passe d'abord (chacun dessine au moins une fois), les autres se partagent le reste.
-const DUREES={rapide:{nom:'Rapide',min:10,t:{temps:30,tdessin:45,tphoto:45,becrit:45}},moyen:{nom:'Moyen',min:20,t:{temps:45,tdessin:60,tphoto:60,becrit:60}},long:{nom:'Long',min:30,t:{temps:45,tdessin:80,tphoto:60,becrit:60}}};
-function doser(k,n,p){const d=DUREES[k],r={...d.t,questions:1,photos:1,bmots:1,tours:1};let reste=d.min*60-20*p.length;
- if(p.includes('dessin')){const un=SECONDES.dessin(r,n);if(un*2<=reste*.36)r.tours=2;reste-=un*r.tours}
- const a=p.filter(x=>x!=='dessin'),borne={louche:['questions',3,24],photo:['photos',2,18],baratin:['bmots',2,8]};
- for(const x of a){const[c,mi,ma]=borne[x];r[c]=Math.max(mi,Math.min(ma,Math.round(reste/a.length/SECONDES[x](r,n))))}return r}
+const DUREES={rapide:{nom:'Rapide',min:10,part:.53,q:3,t:{temps:30,tdessin:45,tphoto:45,becrit:45}},moyen:{nom:'Moyen',min:20,part:.75,q:5,t:{temps:45,tdessin:60,tphoto:60,becrit:60}},long:{nom:'Long',min:30,part:.75,q:7,t:{temps:45,tdessin:80,tphoto:60,becrit:60}}};
+// Quand on est nombreux, Gribouille dure longtemps : Rétroquiz et Baratin gardent alors chacun au moins la moitié de son temps, quitte à rallonger la partie.
+function doser(k,n,p){const d=DUREES[k],r={...d.t,questions:1,photos:1,bmots:1,tours:1};let reste=d.min*60-20*p.length,dess=0;
+ if(p.includes('dessin')){const un=SECONDES.dessin(r,n);if(un*2<=reste*.36)r.tours=2;dess=un*r.tours;reste-=dess}
+ const a=p.filter(x=>x!=='dessin'),poids={louche:.7,photo:1.1,baratin:1.2},tot=a.reduce((s,x)=>s+poids[x],0),borne={louche:['questions',d.q,24],photo:['photos',3,18],baratin:['bmots',3,8]};
+ for(const x of a){const[c,mi,ma]=borne[x],un=SECONDES[x](r,n);r[c]=Math.max(mi,Math.min(ma,Math.round(Math.max(reste*poids[x]/tot,x==='louche'?0:dess*d.part)/un)))}return r}
 const SECONDES={louche:r=>r.questions*(r.temps*.55+12),dessin:(r,n)=>n*r.tours*(r.tdessin*.65+20),photo:r=>r.photos*(r.tphoto*.65+15),baratin:r=>r.bmots*(r.becrit*.8+41)};
-const estimer=(r,n,p)=>Math.max(5,Math.round(p.reduce((s,k)=>s+20+(SECONDES[k]?.(r,n)||0),0)/300)*5);
+const estimer=(r,n,p)=>Math.max(5,Math.ceil(p.reduce((s,k)=>s+20+(SECONDES[k]?.(r,n)||0),0)/300-.2)*5);
 const contenu=(r,p)=>p.map(k=>({louche:`${r.questions} questions`,dessin:`${r.tours} dessin${r.tours>1?'s':''} par joueur`,photo:`${r.photos} photos`,baratin:`${r.bmots} mots`})[k]).filter(Boolean).join(', ');
 const nom=p=>`<span class="pj">${avatar(p)}${esc(brut(p))}${p===moi?' <small>(toi)</small>':''}</span>`;
 const pastille=(p,c='')=>`<span class="jeton ${c}">${avatar(p)}${esc(brut(p))}</span>`;
